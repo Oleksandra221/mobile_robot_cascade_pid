@@ -1,2 +1,71 @@
-# mobile_robot_cascade_pid
-The goal of the project is to develop a mathematical model of a differentially driven mobile robot and to perform a computer simulation of an automatic control system (ACS) that maintains the robot's commanded travel speed and heading angle, even in the presence of disturbances.
+# Mobile Robot Cascade PID
+
+This project develops a mathematical model and computer simulation of a
+differential-drive mobile robot. Its control system is intended to make the
+robot follow commanded linear speed and heading while compensating for
+disturbances.
+
+## Differential-drive control flow
+
+The robot has independently driven left and right wheels. The controller runs
+repeatedly as a feedback loop:
+
+```mermaid
+flowchart LR
+    Setpoint["Commanded speed and heading"] --> Outer["Outer motion controller"]
+    State["Estimated pose and wheel speeds"] --> Outer
+    Outer -->|"desired linear speed v and turn rate ω"| IK["Inverse kinematics"]
+    IK -->|"left/right wheel speed targets"| WheelPID["Left and right wheel controllers"]
+    Odom["Odometry / forward kinematics"] -->|"measured wheel speeds"| WheelPID
+    WheelPID -->|"left/right motor commands"| Motors["Motor models"]
+    Motors --> Wheels["Wheel motion"]
+    Wheels -->|"encoder ticks"| Odom
+    Odom -->|"estimated pose"| State
+```
+
+1. **Read feedback:** Each control step receives the left and right encoder
+   counts and the elapsed time. The odometry component calculates wheel
+   displacement and speed from the encoder-count changes.
+2. **Estimate robot motion:** Forward kinematics combines the wheel motion to
+   update the robot's estimated position `(x, y)` and heading `θ`. This state,
+   along with measured wheel speeds, is the feedback for the controllers.
+3. **Calculate desired motion:** The outer motion controller compares the
+   commanded speed and heading with the estimated state and determines a
+   desired linear speed `v` and angular speed `ω`.
+4. **Convert to wheel targets:** Inverse kinematics translates those desired
+   robot speeds into individual wheel-speed targets. For wheel separation `L`:
+
+   ```text
+   v_left  = v - ωL/2
+   v_right = v + ωL/2
+   ```
+
+5. **Control each wheel:** A separate feedback controller for each wheel
+   compares its target speed with the measured speed and calculates a motor
+   command.
+6. **Simulate the plant and repeat:** The motor models update wheel motion in
+   response to the commands. The resulting encoder counts feed the next
+   control step, closing the loop. Telemetry can be recorded at each step for
+   analysis.
+
+The intended component flow is based on
+[`diff_drive_overall_view.puml`](core/doc/diagrams/diff_drive_overall_view.puml).
+The diagram describes the target architecture; the C++ controller currently
+has TODOs for parts of the end-to-end loop, including odometry integration and
+the outer motion controller.
+
+## Build
+
+The C++ bridge requires CMake 3.16 or newer and a C++17 compiler. It has no
+third-party C++ dependencies.
+
+```sh
+cmake -S . -B build
+cmake --build build
+```
+## How to generate libs for simulation
+
+g++ -std=c++17 -O3 -shared -fPIC -Icore core/bridge/CBridge.cpp -o libdiffdrive.so
+
+g++ -std=c++17 -O3 -shared -fPIC -Icore core/bridge/CBridge.cpp -o diffdrive.dll
+
