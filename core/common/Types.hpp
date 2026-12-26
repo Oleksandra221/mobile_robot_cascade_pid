@@ -40,7 +40,7 @@ struct CTelemetry {
     float pwm_R;
 };
 
-struct HardwareParams
+struct RobotGeometry
 {
     float wheel_radius;
     float wheel_base;
@@ -66,5 +66,12 @@ struct PID
     , outMin(outMin)
     , outMax(outMax) {}
 };
+
+struct RobotConfig {
+    RobotGeometry geometry;     // Shared by WheelOdometry & ReverseKinematics
+    PID linear_vel_pid;   // Inner loop (or left/right wheel PIDs)
+    PID angular_vel_pid;  // Outer loop heading/angular PID
+};
+
 }
 #endif // CORE_COMMON_TYPES_HPP

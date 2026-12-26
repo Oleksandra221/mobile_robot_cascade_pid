@@ -24,8 +24,8 @@ void IWheelOdometry::update(int32_t leftTicks, int32_t rightTicks, float dt) {
     m_prevRightTicks = rightTicks;
 
     // 2. Distance traveled by each wheel [m]
-    float dLeft  = static_cast<float>(dLeftTicks) * m_metersPerTick;
-    float dRight = static_cast<float>(dRightTicks) * m_metersPerTick;
+    float dLeft  = static_cast<float>(dLeftTicks) * m_robot_geometry.left_encoder_ticks;
+    float dRight = static_cast<float>(dRightTicks) * m_robot_geometry.right_encoder_ticks;
 
     // 3. Raw wheel linear velocities [m/s]
     float rawVLeft  = dLeft / dt;
@@ -37,7 +37,7 @@ void IWheelOdometry::update(int32_t leftTicks, int32_t rightTicks, float dt) {
 
     // 5. Forward kinematics (Euler integration for pose)
     float dCenter = 0.5f * (dLeft + dRight);
-    float dTheta  = (dRight - dLeft) / m_wheelBase;
+    float dTheta  = (dRight - dLeft) / m_robot_geometry.wheel_base;
 
     m_state.x += dCenter * std::cos(m_state.theta);
     m_state.y += dCenter * std::sin(m_state.theta);

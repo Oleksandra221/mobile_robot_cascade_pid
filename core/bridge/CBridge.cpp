@@ -14,11 +14,8 @@ using IDiffDriveController = Controller::IDiffDriveController;
 #endif
 
 // 1. Allocates your C++ class and gives Python its memory address (handle)
-EXPORT void* Controller_Create(float K_p,
-    float K_i, float K_d, float tau, float outMin,
-    float outMax) {
-       CommonTypes::PID  regulator_params_left_wheel = CommonTypes::PID(K_p, K_i, K_d, tau, outMin, outMax);
-    return new IDiffDriveController(regulator_params_left_wheel, regulator_params_left_wheel);
+EXPORT void* Controller_Create(CommonTypes::PID& pid_config) {
+    return new IDiffDriveController(pid_config, pid_config); // TO DO, are those config different for left/right wheel encoder?
 }
 
 // 2. Run one control step and fill the telemetry struct
