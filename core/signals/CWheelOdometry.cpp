@@ -8,6 +8,13 @@ void IWheelOdometry::update(int32_t leftTicks, int32_t rightTicks, float dt) {
         return;
     }
 
+    // geometry not set yet (placeholder zeros) -> skip, otherwise we divide by zero
+    if (m_robot_geometry.wheel_base <= 0.0f ||
+        m_robot_geometry.left_encoder_ticks <= 0.0f ||
+        m_robot_geometry.right_encoder_ticks <= 0.0f) {
+        return;
+    }
+
     // Prevent a huge velocity spike on the very first call
     if (m_isFirstUpdate) {
         m_prevLeftTicks = leftTicks;

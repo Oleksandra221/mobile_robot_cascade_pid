@@ -24,7 +24,8 @@ class IDiffDriveController
             m_pi_controller_left_wheel = std::make_unique<IPIDController>(m_pi_regulator_params_left_wheel);
             m_pi_controller_right_wheel = std::make_unique<IPIDController>(m_pi_regulator_params_right_wheel);
             m_reverse_kinematics = std::make_unique<IReverseKinematics>();
-            m_odometry = std::make_unique<IWheelOdometry>(CommonTypes::RobotGeometry{}, 0.0); // wheelRadius,wheelBase, ticksPerRev and alfa for low pass filter
+            // geometry is a placeholder until we choose the robot; alpha = 1.0 -> no low-pass filter, like in the project card
+            m_odometry = std::make_unique<IWheelOdometry>(CommonTypes::RobotGeometry{}, 1.0f);
         };
 
         void init();

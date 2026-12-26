@@ -17,13 +17,15 @@ void IDiffDriveController::update(
         and integrates them using forward kinematics to estimate the robot's 2D pose 
         (x_odom, y_odom, theta_odom).
     */
-    // TO DO: {Artem} Forward Kinematics. The product of this step should give following output fields
-    // current robot state
-    out->v_L_odom = 0.0;
-    out->v_R_odom = 0.0;
-    out->x_odom = 0.0;
-    out->y_odom = 0.0;
-    out->theta_odom = 0.0;
+    // Odometry: encoder ticks -> wheel speeds and robot pose (x, y, theta)
+    m_odometry->update(left_encoder_ticks, right_encoder_ticks, dt);
+    const CommonTypes::RobotState state = m_odometry->getState();
+
+    out->v_L_odom   = state.left_wheel_speed;
+    out->v_R_odom   = state.right_wheel_speed;
+    out->x_odom     = state.x;
+    out->y_odom     = state.y;
+    out->theta_odom = state.theta;
 
     //currennt robot speed and theta
     // TO DO: {Artem }Pętla zewnętrzna – regulator PID - product should be robot's current theta and speed 
@@ -44,6 +46,6 @@ void IDiffDriveController::update(
 
 void IDiffDriveController::reset()
 {
-
+    m_odometry->reset();
 }
 }
