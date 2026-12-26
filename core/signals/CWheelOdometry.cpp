@@ -24,8 +24,10 @@ void IWheelOdometry::update(int32_t leftTicks, int32_t rightTicks, float dt) {
     m_prevRightTicks = rightTicks;
 
     // 2. Distance traveled by each wheel [m]
-    float dLeft  = static_cast<float>(dLeftTicks) * m_robot_geometry.left_encoder_ticks;
-    float dRight = static_cast<float>(dRightTicks) * m_robot_geometry.right_encoder_ticks;
+    // one tick = 2*pi*r / N meters (N = ticks per wheel revolution)
+    const float wheelCircumference = 2.0f * static_cast<float>(M_PI) * m_robot_geometry.wheel_radius;
+    float dLeft  = static_cast<float>(dLeftTicks)  * wheelCircumference / m_robot_geometry.left_encoder_ticks;
+    float dRight = static_cast<float>(dRightTicks) * wheelCircumference / m_robot_geometry.right_encoder_ticks;
 
     // 3. Raw wheel linear velocities [m/s]
     float rawVLeft  = dLeft / dt;
