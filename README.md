@@ -65,7 +65,27 @@ cmake --build build
 ```
 ## How to generate libs for simulation
 
-g++ -std=c++17 -O3 -shared -fPIC -Icore core/bridge/CBridge.cpp -o libdiffdrive.so
+On Linux or macOS:
 
-g++ -std=c++17 -O3 -shared -fPIC -Icore core/bridge/CBridge.cpp -o diffdrive.dll
+```sh
+g++ -std=c++17 -O3 -shared -fPIC -Icore \
+  core/bridge/CBridge.cpp \
+  core/controller/CDiffDriveController.cpp \
+  core/controller/CPIDController.cpp \
+  core/kinematics_models/CReverseKinematics.cpp \
+  core/signals/CWheelOdometry.cpp \
+  -o libdiffdrive.so
+```
+
+On Windows with MinGW:
+
+```sh
+g++ -std=c++17 -O3 -shared -Icore \
+  core/bridge/CBridge.cpp \
+  core/controller/CDiffDriveController.cpp \
+  core/controller/CPIDController.cpp \
+  core/kinematics_models/CReverseKinematics.cpp \
+  core/signals/CWheelOdometry.cpp \
+  -o diffdrive.dll
+```
 

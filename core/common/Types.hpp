@@ -40,6 +40,13 @@ struct CTelemetry {
     float pwm_R;
 };
 
+struct HardwareParams
+{
+    float wheel_radius;
+    float wheel_base;
+    float left_encoder_ticks; // ticks per revision
+    float right_encoder_ticks; // ticks per revision
+};
 struct PID
 {
     float K_p;

@@ -2,9 +2,10 @@
 to that engine during simulation.*/
 
 #include <cstdint>
-#include "controller/DiffDriveController.hpp" // Your orchestrator class
+#include "controller/headers/IDiffDriveController.hpp" // Your orchestrator class
 #include "common/Types.hpp"
 
+using IDiffDriveController = Controller::IDiffDriveController;
 // Cross-platform symbol export macro
 #if defined(_WIN32) || defined(_WIN64)
     #define EXPORT extern "C" __declspec(dllexport)
@@ -17,7 +18,7 @@ EXPORT void* Controller_Create(float K_p,
     float K_i, float K_d, float tau, float outMin,
     float outMax) {
        CommonTypes::PID  regulator_params_left_wheel = CommonTypes::PID(K_p, K_i, K_d, tau, outMin, outMax);
-    return new DiffDriveController(regulator_params_left_wheel, regulator_params_left_wheel);
+    return new IDiffDriveController(regulator_params_left_wheel, regulator_params_left_wheel);
 }
 
 // 2. Run one control step and fill the telemetry struct
@@ -30,19 +31,19 @@ EXPORT void Controller_Update(
 ) {
     if (!handle || !outTelemetry) return;
 
-    auto* ctrl = static_cast<DiffDriveController*>(handle);
+    auto* ctrl = static_cast<IDiffDriveController*>(handle);
     
     // Assuming DiffDriveController::update returns a struct with these fields
-    ctrl->update(leftTicks, rightTicks, vTarget, thetaTarget, dt, *outTelemetry);
+    ctrl->update(leftTicks, rightTicks, vTarget, thetaTarget, dt, outTelemetry);
 }
 
 // 3. Reset internal states (useful when comparing P vs PI vs PID in one script)
 EXPORT void Controller_Reset(void* handle) {
     if (!handle) return;
-    static_cast<DiffDriveController*>(handle)->reset();
+    static_cast<IDiffDriveController*>(handle)->reset();
 }
 
 // 4. Free memory
 EXPORT void Controller_Destroy(void* handle) {
-    delete static_cast<DiffDriveController*>(handle);
+    delete static_cast<IDiffDriveController*>(handle);
 }
