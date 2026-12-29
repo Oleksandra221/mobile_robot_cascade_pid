@@ -1,46 +1,67 @@
-/* file description/purpose: The temporary USB adapter that lets your laptop's Python script talk 
-to that engine during simulation.*/
-
 #include <cstdint>
-#include "controller/headers/IDiffDriveController.hpp" // Your orchestrator class
+#include <cmath>
+#include "controller/headers/IDiffDriveController.hpp"
 #include "common/Types.hpp"
 
-using IDiffDriveController = Controller::IDiffDriveController;
-// Cross-platform symbol export macro
 #if defined(_WIN32) || defined(_WIN64)
     #define EXPORT extern "C" __declspec(dllexport)
 #else
     #define EXPORT extern "C" __attribute__((visibility("default")))
 #endif
 
-// 1. Allocates your C++ class and gives Python its memory address (handle)
-EXPORT void* Controller_Create(CommonTypes::PID& pid_config) {
-    return new IDiffDriveController(pid_config, pid_config); // TO DO, are those config different for left/right wheel encoder?
+namespace
+{
+bool isValidPid(const CommonTypes::PID& pid)
+{
+    return std::isfinite(pid.K_p) && std::isfinite(pid.K_i)
+        && std::isfinite(pid.K_d) && std::isfinite(pid.tau) && pid.tau > 0.0f
+        && std::isfinite(pid.outMin) && std::isfinite(pid.outMax)
+        && pid.outMin <= pid.outMax;
 }
 
-// 2. Run one control step and fill the telemetry struct
-EXPORT void Controller_Update(
+bool isValidConfig(const CommonTypes::RobotConfig& config)
+{
+    return std::isfinite(config.geometry.wheel_radius_m)
+        && config.geometry.wheel_radius_m > 0.0f
+        && std::isfinite(config.geometry.track_width_m)
+        && config.geometry.track_width_m > 0.0f
+        && config.geometry.ticks_per_rev > 0
+        && isValidPid(config.linear_vel_pid)
+        && isValidPid(config.angular_vel_pid);
+}
+}
+
+EXPORT void* Controller_Create(const CommonTypes::RobotConfig* config)
+{
+    if (config == nullptr || !isValidConfig(*config)) {
+        return nullptr;
+    }
+
+    return new Controller::IDiffDriveController(*config);
+}
+
+EXPORT int32_t Controller_Update(
     void* handle,
     int32_t leftTicks, int32_t rightTicks,
     float vTarget, float thetaTarget,
     float dt,
-    CommonTypes::CTelemetry* outTelemetry
+    CommonTypes::ControlOutput* outOutput
 ) {
-    if (!handle || !outTelemetry) return;
+    if (handle == nullptr || outOutput == nullptr || !std::isfinite(dt) || dt <= 0.0f
+        || !std::isfinite(vTarget) || !std::isfinite(thetaTarget)) {
+        return 1;
+    }
 
-    auto* ctrl = static_cast<IDiffDriveController*>(handle);
-    
-    // Assuming DiffDriveController::update returns a struct with these fields
-    ctrl->update(leftTicks, rightTicks, vTarget, thetaTarget, dt, outTelemetry);
+    auto* controller = static_cast<Controller::IDiffDriveController*>(handle);
+    controller->update(leftTicks, rightTicks, vTarget, thetaTarget, dt, outOutput);
+    return 0;
 }
 
-// 3. Reset internal states (useful when comparing P vs PI vs PID in one script)
 EXPORT void Controller_Reset(void* handle) {
-    if (!handle) return;
-    static_cast<IDiffDriveController*>(handle)->reset();
+    if (handle == nullptr) return;
+    static_cast<Controller::IDiffDriveController*>(handle)->reset();
 }
 
-// 4. Free memory
 EXPORT void Controller_Destroy(void* handle) {
-    delete static_cast<IDiffDriveController*>(handle);
+    delete static_cast<Controller::IDiffDriveController*>(handle);
 }

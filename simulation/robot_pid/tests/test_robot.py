@@ -4,7 +4,7 @@ import math
 
 import pytest
 
-from robot_pid.robot import RobotKinematics
+from mobile_robot_cascade_pid.simulation.robot_pid.robot import RobotKinematics
 
 
 def test_one_step_matches_hand_calculation():

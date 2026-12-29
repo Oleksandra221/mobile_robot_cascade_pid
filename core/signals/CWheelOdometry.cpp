@@ -3,41 +3,22 @@
 namespace Odometry
 {
 void IWheelOdometry::update(int32_t leftTicks, int32_t rightTicks, float dt) {
-    if (dt <= 0.0f) {
-        // return m_state;
+    if (dt <= 0.0f || m_robot_geometry.ticks_per_rev <= 0
+        || m_robot_geometry.track_width_m <= 0.0f) {
         return;
     }
 
-    // Prevent a huge velocity spike on the very first call
-    if (m_isFirstUpdate) {
-        m_prevLeftTicks = leftTicks;
-        m_prevRightTicks = rightTicks;
-        m_isFirstUpdate = false;
-        // return m_state;
-        return;
-    }
+    const float dLeft = static_cast<float>(leftTicks) * m_metersPerTick;
+    const float dRight = static_cast<float>(rightTicks) * m_metersPerTick;
 
-    // 1. Delta ticks (handles 32-bit integer wrap-around naturally if using signed diff)
-    int32_t dLeftTicks  = leftTicks - m_prevLeftTicks;
-    int32_t dRightTicks = rightTicks - m_prevRightTicks;
-    m_prevLeftTicks  = leftTicks;
-    m_prevRightTicks = rightTicks;
-
-    // 2. Distance traveled by each wheel [m]
-    float dLeft  = static_cast<float>(dLeftTicks) * m_robot_geometry.left_encoder_ticks;
-    float dRight = static_cast<float>(dRightTicks) * m_robot_geometry.right_encoder_ticks;
-
-    // 3. Raw wheel linear velocities [m/s]
     float rawVLeft  = dLeft / dt;
     float rawVRight = dRight / dt;
 
-    // 4. Exponential Moving Average (Low-Pass Filter) to remove encoder quantization noise
     m_state.left_wheel_speed  = m_filterAlpha * rawVLeft  + (1.0f - m_filterAlpha) * m_state.left_wheel_speed;
     m_state.right_wheel_speed = m_filterAlpha * rawVRight + (1.0f - m_filterAlpha) * m_state.right_wheel_speed;
 
-    // 5. Forward kinematics (Euler integration for pose)
     float dCenter = 0.5f * (dLeft + dRight);
-    float dTheta  = (dRight - dLeft) / m_robot_geometry.wheel_base;
+    float dTheta  = (dRight - dLeft) / m_robot_geometry.track_width_m;
 
     m_state.x += dCenter * std::cos(m_state.theta);
     m_state.y += dCenter * std::sin(m_state.theta);
@@ -45,7 +26,6 @@ void IWheelOdometry::update(int32_t leftTicks, int32_t rightTicks, float dt) {
 }
 
 void IWheelOdometry::reset(float x, float y, float theta) {
-    m_isFirstUpdate = true;
     m_state = {x, y, normalizeAngle(theta), 0.0f, 0.0f};
 }
 }

@@ -9,7 +9,8 @@ namespace KinematicModels
 class IReverseKinematics
 {
     public:
-        IReverseKinematics() = default;
+        explicit IReverseKinematics(float track_width_m)
+            : c_wheelbase(track_width_m) {}
 
         void update(float pid_set_omega, float pid_set_speed);
 
@@ -19,7 +20,7 @@ class IReverseKinematics
         private:
             float m_target_left_wheel_speed{};
             float m_target_right_wheel_speed{};
-            const CommonTypes::Metr c_wheelbase{0.0};
+            const CommonTypes::Metr c_wheelbase;
 };
 
 }

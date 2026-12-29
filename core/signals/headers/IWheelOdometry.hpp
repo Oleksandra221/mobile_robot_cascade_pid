@@ -13,15 +13,10 @@ class IWheelOdometry {
 private:
     // Physical parameters
     CommonTypes::RobotGeometry m_robot_geometry;
-    // float m_wheel_radius;    // R [m]
-    // float m_wheelBase;      // L [m] distance between wheels
-    // float m_metersPerTick;  // Precomputed (2 * pi * R) / PPR
+    float m_metersPerTick;
     float m_filterAlpha;    // Low-pass filter coefficient in [0, 1]
 
     // State variables
-    bool m_isFirstUpdate;
-    int32_t m_prevLeftTicks;
-    int32_t m_prevRightTicks;
     CommonTypes::RobotState m_state;
 
     static float normalizeAngle(float angle) {
@@ -39,11 +34,9 @@ public:
      */
     IWheelOdometry(const CommonTypes::RobotGeometry& robot_geometry, float filterAlpha = 0.3f)
         : m_robot_geometry{robot_geometry},
-        //   m_metersPerTick((2.0f * static_cast<float>(M_PI) * wheelRadius) / static_cast<float>(ticksPerRev)),
+          m_metersPerTick((2.0f * static_cast<float>(M_PI) * robot_geometry.wheel_radius_m)
+                          / static_cast<float>(robot_geometry.ticks_per_rev)),
           m_filterAlpha(filterAlpha),
-          m_isFirstUpdate(true),
-          m_prevLeftTicks(0),
-          m_prevRightTicks(0),
           m_state{0.0f, 0.0f, 0.0f, 0.0f, 0.0f} {}
 
     void update(int32_t leftTicks, int32_t rightTicks, float dt);
