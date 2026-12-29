@@ -9,7 +9,6 @@
 namespace Controller
 {
 
-// To DO (Artem): add m_odometry logic
 class IDiffDriveController
 {
     public:
@@ -17,28 +16,31 @@ class IDiffDriveController
         using IReverseKinematics = KinematicModels::IReverseKinematics;
         using IWheelOdometry = Odometry::IWheelOdometry;
 
-        IDiffDriveController(const CommonTypes::PID& regulator_params_left_wheel, const CommonTypes::PID& regulator_params_right_wheel)
-        : m_pi_regulator_params_left_wheel(regulator_params_left_wheel)
-        , m_pi_regulator_params_right_wheel(regulator_params_right_wheel)
+        explicit IDiffDriveController(const CommonTypes::RobotConfig& config)
+        : m_pi_regulator_params_left_wheel(config.linear_vel_pid)
+        , m_pi_regulator_params_right_wheel(config.linear_vel_pid)
+        , m_angular_vel_pid_params(config.angular_vel_pid)
         {
             m_pi_controller_left_wheel = std::make_unique<IPIDController>(m_pi_regulator_params_left_wheel);
             m_pi_controller_right_wheel = std::make_unique<IPIDController>(m_pi_regulator_params_right_wheel);
-            m_reverse_kinematics = std::make_unique<IReverseKinematics>();
-            // geometry is a placeholder until we choose the robot; alpha = 1.0 -> no low-pass filter, like in the project card
-            m_odometry = std::make_unique<IWheelOdometry>(CommonTypes::RobotGeometry{}, 1.0f);
+            m_angular_pid_controller = std::make_unique<IPIDController>(m_angular_vel_pid_params);
+            m_reverse_kinematics = std::make_unique<IReverseKinematics>(config.geometry.track_width_m);
+            m_odometry = std::make_unique<IWheelOdometry>(config.geometry);
         };
 
         void init();
         void reset();
         void update(
     int32_t left_encoder_ticks, int32_t right_encoder_ticks,
-    float robot_speed_target, float robot_theta_target, float dt, CommonTypes::CTelemetry*  out);
+    float robot_speed_target, float robot_theta_target, float dt, CommonTypes::ControlOutput* out);
     
         private:
             CommonTypes::PID m_pi_regulator_params_left_wheel;
             CommonTypes::PID m_pi_regulator_params_right_wheel;
+            CommonTypes::PID m_angular_vel_pid_params;
             std::unique_ptr<IPIDController> m_pi_controller_left_wheel;
             std::unique_ptr<IPIDController> m_pi_controller_right_wheel;
+            std::unique_ptr<IPIDController> m_angular_pid_controller;
             std::unique_ptr<IReverseKinematics> m_reverse_kinematics;
             std::unique_ptr<Odometry::IWheelOdometry> m_odometry;
 };

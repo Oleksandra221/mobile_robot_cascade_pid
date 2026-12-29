@@ -1,51 +1,48 @@
 #include "headers/IDiffDriveController.hpp"
+#include <cmath>
 
 namespace Controller
 {
 void IDiffDriveController::update(
     int32_t left_encoder_ticks, int32_t right_encoder_ticks,
     float robot_speed_target, float robot_theta_target,
-    float dt, CommonTypes::CTelemetry* out)
+    float dt, CommonTypes::ControlOutput* out)
 {
-    //calculation od v_l_odometry, v_r_odometry
-    /*
-        Forward Kinematics
+    if (out == nullptr || dt <= 0.0f) {
+        return;
+    }
 
-        • Fields: x_odom, y_odom, theta_odom, v_L_odom, v_R_odom
-        • How it's calculated: Takes the raw encoder ticks (leftTicks, rightTicks), 
-        computes individual wheel velocities (v_L_odom, v_R_odom), 
-        and integrates them using forward kinematics to estimate the robot's 2D pose 
-        (x_odom, y_odom, theta_odom).
-    */
-    // Odometry: encoder ticks -> wheel speeds and robot pose (x, y, theta)
     m_odometry->update(left_encoder_ticks, right_encoder_ticks, dt);
     const CommonTypes::RobotState state = m_odometry->getState();
 
-    out->v_L_odom   = state.left_wheel_speed;
-    out->v_R_odom   = state.right_wheel_speed;
-    out->x_odom     = state.x;
-    out->y_odom     = state.y;
-    out->theta_odom = state.theta;
+    constexpr float two_pi = 6.28318530717958647692f;
+    const float heading_error = std::remainder(robot_theta_target - state.theta, two_pi);
+    const float omega_target = m_angular_pid_controller->update(
+        state.theta + heading_error, state.theta, dt);
 
-    //currennt robot speed and theta
-    // TO DO: {Artem }Pętla zewnętrzna – regulator PID - product should be robot's current theta and speed 
+    m_reverse_kinematics->update(omega_target, robot_speed_target);
 
-    /*input: robot's current theta and speed from Forward Kinematics + PID
-    output: target wheels speed
-    */
-    m_reverse_kinematics->update(0.0, 0.0); 
+    out->u_left = m_pi_controller_left_wheel->update(
+        m_reverse_kinematics->getTargetLeftWheelSpeed(), state.left_wheel_speed, dt);
+    out->u_right = m_pi_controller_right_wheel->update(
+        m_reverse_kinematics->getTargetRightWheelSpeed(), state.right_wheel_speed, dt);
+    out->est_x = state.x;
+    out->est_y = state.y;
+    out->est_theta = state.theta;
+    out->est_v_left = state.left_wheel_speed;
+    out->est_v_right = state.right_wheel_speed;
+}
 
-    /*describtion: correction of current speed to achive target position 
-    output: wheels encoder power supply
-    */
-    CommonTypes::Volt left_wheel_encoder_supply =  m_pi_controller_left_wheel->update(m_reverse_kinematics->getTargetLeftWheelSpeed(), out->v_L_odom, dt);
-    CommonTypes::Volt right_wheel_encoder_supply = m_pi_controller_right_wheel->update(m_reverse_kinematics->getTargetRightWheelSpeed(), out->v_R_odom, dt);
-
-    /*Bundles all intermediate values into one struct so Python can log them for your plots.*/
+void IDiffDriveController::init()
+{
+    reset();
 }
 
 void IDiffDriveController::reset()
 {
+    m_pi_controller_left_wheel->reset();
+    m_pi_controller_right_wheel->reset();
+    m_angular_pid_controller->reset();
     m_odometry->reset();
 }
 }

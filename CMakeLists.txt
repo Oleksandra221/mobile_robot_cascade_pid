@@ -15,5 +15,6 @@ target_include_directories(mobile_robot_cascade_pid PRIVATE
     "${CMAKE_CURRENT_SOURCE_DIR}/core"
 )
 set_target_properties(mobile_robot_cascade_pid PROPERTIES
+    OUTPUT_NAME diff_drive_core
     CXX_EXTENSIONS OFF
 )
