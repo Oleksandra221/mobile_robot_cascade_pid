@@ -74,7 +74,7 @@ g++ -std=c++17 -O3 -shared -fPIC -Icore \
   core/controller/CPIDController.cpp \
   core/kinematics_models/CReverseKinematics.cpp \
   core/signals/CWheelOdometry.cpp \
-  -o libdiffdrive.so
+  -o lib/libdiffdrive.so
 ```
 
 On Windows with MinGW:
