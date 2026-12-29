@@ -74,7 +74,7 @@ g++ -std=c++17 -O3 -shared -fPIC -Icore \
   core/controller/CPIDController.cpp \
   core/kinematics_models/CReverseKinematics.cpp \
   core/signals/CWheelOdometry.cpp \
-  -o lib/libdiffdrive.so
+  -o libdiffdrive.so
 ```
 
 On Windows with MinGW:
@@ -88,4 +88,8 @@ g++ -std=c++17 -O3 -shared -Icore \
   core/signals/CWheelOdometry.cpp \
   -o diffdrive.dll
 ```
-
+## How to run sim
+Generate libdiffdrive.so library using command above
+Move generated library to lib folder
+Go to simulation folder in a terminal
+Run: python3 -m run_sim
