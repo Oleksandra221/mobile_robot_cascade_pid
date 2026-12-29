@@ -1,0 +1,13 @@
+@startuml Checkout Sequence Diagram
+
+participant "Simulation" as Sim
+participant "Forward Kinematics" as FK
+participant "PIDRegulator" as PID
+participant "Inverse Kinematics" as IK
+participant "PIRegulator" as PI
+
+Sim -> FK: Enkoders Ticks and timepoint.
+FK -> PID: robot current state - x, y, theta, wheels speed.
+PID -> IK: current robot speed and rotational speed.
+IK -> PI: target left wheel speed adn target right wheel speed
+PI -> Sim: motor supply for each wheel encoder
