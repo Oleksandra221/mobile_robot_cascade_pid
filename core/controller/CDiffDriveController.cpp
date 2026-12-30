@@ -15,12 +15,12 @@ void IDiffDriveController::update(
     m_odometry->update(left_encoder_ticks, right_encoder_ticks, dt);
     const CommonTypes::RobotState state = m_odometry->getState();
 
-    constexpr float two_pi = 6.28318530717958647692f;
-    const float heading_error = std::remainder(robot_theta_target - state.theta, two_pi);
-    const float omega_target = m_angular_pid_controller->update(
-        state.theta + heading_error, state.theta, dt);
+    // constexpr float two_pi = 6.28318530717958647692f;
+    // const float heading_error = std::remainder(robot_theta_target - state.theta, two_pi);
+    // const float omega_target = m_angular_pid_controller->update(
+    //     state.theta + heading_error, state.theta, dt);
 
-    m_reverse_kinematics->update(omega_target, robot_speed_target);
+    m_reverse_kinematics->update(state.theta, robot_speed_target);
 
     out->u_left = m_pi_controller_left_wheel->update(
         m_reverse_kinematics->getTargetLeftWheelSpeed(), state.left_wheel_speed, dt);

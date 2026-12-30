@@ -19,11 +19,6 @@ private:
     // State variables
     CommonTypes::RobotState m_state;
 
-    static float normalizeAngle(float angle) {
-        while (angle > static_cast<float>(M_PI))  angle -= 2.0f * static_cast<float>(M_PI);
-        while (angle < -static_cast<float>(M_PI)) angle += 2.0f * static_cast<float>(M_PI);
-        return angle;
-    }
 
 public:
     /**

@@ -2,6 +2,13 @@
 
 namespace Odometry
 {
+
+float normalizeAngle(float angle) {
+        while (angle > static_cast<float>(M_PI))  angle -= 2.0f * static_cast<float>(M_PI);
+        while (angle < -static_cast<float>(M_PI)) angle += 2.0f * static_cast<float>(M_PI);
+        return angle;
+}
+
 void IWheelOdometry::update(int32_t leftTicks, int32_t rightTicks, float dt) {
     if (dt <= 0.0f || m_robot_geometry.ticks_per_rev <= 0
         || m_robot_geometry.track_width_m <= 0.0f) {

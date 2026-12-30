@@ -5,6 +5,7 @@ import math
 import platform
 from pathlib import Path
 import matplotlib.pyplot as plt
+import numpy as np
 
 from models.motor_model import MotorParams, WheelMotorPlant
 from path_generator.path_generator import (
@@ -124,11 +125,17 @@ def run_simulation(duration_s: float = 12.0, dt: float = 0.01):
             ticks_per_rev=ticks_per_rev,
         ),
         linear_vel_pid=PIDConfigC(
-            K_p=2.2, K_i=8.5, K_d=0.01, tau=0.05, outMin=-1.0, outMax=1.0
+             K_p=2.2, K_i=8.5, K_d=0.01, tau=0.05, outMin=-1.0, outMax=1.0
         ),
         angular_vel_pid=PIDConfigC(
-            K_p=4.0, K_i=0.2, K_d=0.15, tau=0.05, outMin=-2.5, outMax=2.5
+            K_p=4.0, K_i=0.0, K_d=0.15, tau=0.05, outMin=-2.5, outMax=2.5
         ),
+        # linear_vel_pid=PIDConfigC(
+        #     K_p=2.2, K_i=8.5, K_d=0.01, tau=0.05, outMin=-1.0, outMax=1.0
+        # ),
+        # angular_vel_pid=PIDConfigC(
+        #     K_p=4.0, K_i=0.2, K_d=0.15, tau=0.05, outMin=-2.5, outMax=2.5
+        # ),
     )
     controller = bridge.Controller_Create(ctypes.byref(cfg))
     if not controller:
@@ -146,6 +153,7 @@ def run_simulation(duration_s: float = 12.0, dt: float = 0.01):
     # --- Choose Test Profile from path_generator.py ---
     # Swap between: speed_step_profile(), heading_turn_profile(), s_curve_profile(), cleaning_zigzag_profile()
     get_setpoint = cleaning_zigzag_profile(v_cruise=0.28)
+    # get_setpoint = speed_step_profile()
 
     # --- Initial States (t = 0) ---
     u_left, u_right = 0.0, 0.0
@@ -194,7 +202,7 @@ def run_simulation(duration_s: float = 12.0, dt: float = 0.01):
             history["est_v"].append(v_est)
             history["theta_ref"].append(math.degrees(sp.theta_ref))
             history["true_theta"].append(math.degrees(theta_true))
-            history["est_theta"].append(math.degrees(out.est_theta))
+            history["est_theta"].append(out.est_theta) # out.est_theta
             history["u_left"].append(u_left)
             history["u_right"].append(u_right)
             history["true_x"].append(x_true)
@@ -214,6 +222,8 @@ def plot_results(h: dict) -> None:
     fig, axs = plt.subplots(2, 2, figsize=(13, 9))
     fig.suptitle("Cascade PID Differential Drive Simulation (C++ Core + Python Plant)", fontsize=13)
 
+    est_theta_unwrapped = np.rad2deg(np.unwrap(h["est_theta"]))
+    h["est_theta"] = est_theta_unwrapped
     # 1. Linear Velocity Tracking (Inner Loop)
     axs[0, 0].plot(h["t"], h["v_ref"], "k--", label="Setpoint v_ref")
     axs[0, 0].plot(h["t"], h["true_v"], "b-", label="Ground Truth v")
