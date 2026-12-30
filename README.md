@@ -33,12 +33,13 @@ flowchart LR
    commanded speed and heading with the estimated state and determines a
    desired linear speed `v` and angular speed `ω`.
 4. **Convert to wheel targets:** Inverse kinematics translates those desired
-   robot speeds into individual wheel-speed targets. For wheel separation `L`:
+   robot speeds into individual wheel-speed targets. For wheel separation $L$:
 
-   ```text
-   v_left  = v - ωL/2
-   v_right = v + ωL/2
-   ```
+   $$
+   v_{\text{left}} = v - \frac{\omega L}{2},
+   \qquad
+   v_{\text{right}} = v + \frac{\omega L}{2}.
+   $$
 
 5. **Control each wheel:** A separate feedback controller for each wheel
    compares its target speed with the measured speed and calculates a motor
@@ -54,6 +55,29 @@ The diagram describes the target architecture; the C++ controller currently
 has TODOs for parts of the end-to-end loop, including odometry integration and
 the outer motion controller.
 
+## Example
+
+Suppose `get_setpoint(t)` supplies a speed reference
+$v_{\text{ref}}$ and a heading reference $\theta_{\text{ref}}$. If
+$\theta_{\text{ref}} = 1.57\,\text{rad}$ while odometry estimates
+$\hat{\theta} = 0\,\text{rad}$, the outer heading controller produces an
+angular-speed command $\omega_{\text{cmd}}$ to reduce the heading error.
+
+Inverse kinematics converts the commanded linear and angular speeds into wheel
+speed references:
+
+$$
+v_{L,\text{ref}} = v_{\text{ref}} - \frac{L}{2}\omega_{\text{cmd}},
+\qquad
+v_{R,\text{ref}} = v_{\text{ref}} + \frac{L}{2}\omega_{\text{cmd}}.
+$$
+
+Each inner velocity controller compares its wheel-speed reference with the
+measured speed and adjusts that wheel's PWM command. The motor models apply
+those commands, generate wheel motion and encoder ticks, and feed the next
+odometry update.
+
+
 ## Build
 
 The C++ bridge requires CMake 3.16 or newer and a C++17 compiler. It has no
@@ -63,6 +87,7 @@ third-party C++ dependencies.
 cmake -S . -B build
 cmake --build build
 ```
+
 ## How to generate libs for simulation
 
 On Linux or macOS:
@@ -88,8 +113,13 @@ g++ -std=c++17 -O3 -shared -Icore \
   core/signals/CWheelOdometry.cpp \
   -o diffdrive.dll
 ```
+
 ## How to run sim
-Generate libdiffdrive.so library using command above
-Move generated library to lib folder
-Go to simulation folder in a terminal
-Run: python3 -m run_sim
+
+1. Generate `libdiffdrive.so` using the command above.
+2. Move the generated library to the `lib` folder.
+3. From the `simulation` folder, run:
+
+   ```sh
+   python3 -m run_sim
+   ```

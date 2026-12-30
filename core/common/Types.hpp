@@ -28,6 +28,7 @@ struct PID {
     float tau;
     float outMin;
     float outMax;
+    float P_b{0.4f}; // for smoothing reaction to jumps by P regulator 
 };
 
 struct RobotConfig {

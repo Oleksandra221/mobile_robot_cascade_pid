@@ -35,6 +35,7 @@ class PIDConfigC(ctypes.Structure):
         ("tau", ctypes.c_float),
         ("outMin", ctypes.c_float),
         ("outMax", ctypes.c_float),
+        ("P_b", ctypes.c_float),
     ]
 
 
@@ -260,29 +261,3 @@ def plot_results(h: dict) -> None:
 
 if __name__ == "__main__":
     run_simulation(duration_s=13.0, dt=0.01)
-
-
-# def main():
-#     left_motor = WheelMotorPlant()
-#     right_motor = WheelMotorPlant()
-    
-#     FK_sim = RobotKinematics()
-#     # initial state
-#     u_l = 0.0
-#     u_r = 0.0
-#     start_timepoint = 0.0 # ms
-#     step = 1000 # ms
-#     end_timepoint = 60000 # ms 60 s
-#     dt = 0
-    
-#     dl = left_motor.step(u_l, dt)
-#     dr = right_motor.step(u_r, dt)
-    
-#     FK_sim.step(left_motor.linear_velocity(), right_motor.linear_velocity())
-    
-#     # mainloop
-    
-#     while (dt <= end_timepoint):
-#         dt = start_timepoint + step
-#         dl = left_motor.step(u_l, dt)
-#         dr = right_motor.step(u_r, dt)

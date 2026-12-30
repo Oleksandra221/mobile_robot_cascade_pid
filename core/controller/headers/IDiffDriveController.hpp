@@ -23,7 +23,7 @@ class IDiffDriveController
         {
             m_pi_controller_left_wheel = std::make_unique<IPIDController>(m_pi_regulator_params_left_wheel);
             m_pi_controller_right_wheel = std::make_unique<IPIDController>(m_pi_regulator_params_right_wheel);
-            m_angular_pid_controller = std::make_unique<IPIDController>(m_angular_vel_pid_params);
+            m_angular_pid_controller = std::make_unique<IPIDController>(m_angular_vel_pid_params, true);
             m_reverse_kinematics = std::make_unique<IReverseKinematics>(config.geometry.track_width_m);
             m_odometry = std::make_unique<IWheelOdometry>(config.geometry);
         };

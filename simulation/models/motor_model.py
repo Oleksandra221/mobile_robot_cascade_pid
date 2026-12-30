@@ -1,7 +1,9 @@
 from dataclasses import dataclass
 import math
 
-
+# This implementation uses sub-stepping (RK4 integration) so the fast electrical time constant 
+# (\(\tau_e = L_a / R_a \approx 1\text{–}2\text{ ms}\)) remains numerically stable even 
+# if your C++ controller runs at 100 Hz (dt = 0.01 s)
 @dataclass
 class MotorParams:
     # Electrical parameters (Roborock 370/385-class brushed DC motor)
