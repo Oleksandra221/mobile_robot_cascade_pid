@@ -125,17 +125,11 @@ def run_simulation(duration_s: float = 12.0, dt: float = 0.01):
             ticks_per_rev=ticks_per_rev,
         ),
         linear_vel_pid=PIDConfigC(
-             K_p=2.2, K_i=8.5, K_d=0.01, tau=0.05, outMin=-1.0, outMax=1.0
+            K_p=2.2, K_i=8.5, K_d=0.01, tau=0.05, outMin=-1.0, outMax=1.0
         ),
         angular_vel_pid=PIDConfigC(
-            K_p=4.0, K_i=0.0, K_d=0.15, tau=0.05, outMin=-2.5, outMax=2.5
+            K_p=4.0, K_i=0.2, K_d=0.15, tau=0.05, outMin=-2.5, outMax=2.5
         ),
-        # linear_vel_pid=PIDConfigC(
-        #     K_p=2.2, K_i=8.5, K_d=0.01, tau=0.05, outMin=-1.0, outMax=1.0
-        # ),
-        # angular_vel_pid=PIDConfigC(
-        #     K_p=4.0, K_i=0.2, K_d=0.15, tau=0.05, outMin=-2.5, outMax=2.5
-        # ),
     )
     controller = bridge.Controller_Create(ctypes.byref(cfg))
     if not controller:

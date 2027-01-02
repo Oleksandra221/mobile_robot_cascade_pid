@@ -8,6 +8,7 @@ add_library(mobile_robot_cascade_pid SHARED
     core/controller/CPIDController.cpp
     core/kinematics_models/CReverseKinematics.cpp
     core/signals/CWheelOdometry.cpp
+    common/CMathHelper.cpp
 )
 
 target_compile_features(mobile_robot_cascade_pid PRIVATE cxx_std_17)
